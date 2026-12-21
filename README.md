@@ -2,7 +2,7 @@
 
 **Live demo: https://daarrkkyy1261-svg.github.io/tick/**
 
-**Demo video (33s): https://daarrkkyy1261-svg.github.io/tick/demo.mp4**
+**Demo video (33s): https://daarrkkyy1261-svg.github.io/tick/tick-demo-audio.mp4**
 
 TICK is a trading floor that only exists inside a [MagicBlock Ephemeral Rollup](https://docs.magicblock.gg). The price tape is advanced by on-chain transactions four times a second, and the program itself rejects any order that references a stale tick. Your order has to land inside the tick — something a 400 ms Solana block cannot do.
 
