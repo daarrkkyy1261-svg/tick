@@ -13,14 +13,14 @@ Built for **Solana Blitz V11 — Play the Market**.
 Every other trading game could be a web2 app with a leaderboard. This one can't, and the reason is in one instruction:
 
 ```rust
-// programs/src/lib.rs  (trade)
-if at_tick + 4 < pit_tick {
+// program.rs  (trade)
+if at_tick + 8 < pit_tick {
     return Err(ProgramError::InvalidArgument);   // your order missed the tick
 }
 ```
 
 - The tape is **on-chain state**. A permissionless `tick` instruction advances it on the rollup, on a 250 ms grid.
-- An order carries the tick it was priced at. If the tape has moved more than four ticks (1 s) by the time the transaction is processed, the order is rejected by the program, not by the UI.
+- An order carries the tick it was priced at. If the tape has moved more than eight ticks (2 s) by the time the transaction is processed, the order is rejected by the program, not by the UI.
 - On Solana L1 the block time is ~400 ms and confirmation is slower than that, so a venue at this cadence cannot exist there. On an ephemeral rollup it is the default: fills land in tens of milliseconds, and the account is committed back to Solana when the round closes.
 
 ## The four rollup-native pieces
@@ -50,29 +50,27 @@ if at_tick + 4 < pit_tick {
 
 Instructions: `InitPit`, `DelegatePit`, `Enter{round}`, `NewRound`, `ConsumeSeed{randomness}` (VRF callback), `Tick{n}`, `Trade{dir,size,at_tick}`, `Settle`, `CommitPit`.
 
-The program is plain Rust against `solana-program` + `ephemeral-rollups-sdk` 0.18 (no Anchor), so the delegation CPI, the VRF request and the commit/undelegate calls are all visible in one file: [`program/src/lib.rs`](program/src/lib.rs).
+The program is plain Rust against `solana-program` + `ephemeral-rollups-sdk` 0.18 (no Anchor), so the delegation CPI, the VRF request and the commit/undelegate calls are all visible in one file: [`program.rs`](program.rs).
 
 ## Repo layout
 
-```
-program/src/lib.rs   the on-chain program (delegation, VRF, tape, fills, settlement)
-program/Cargo.toml
-shared/tick.js       PDAs, instruction encoding, account decoding, tape math (shared by app + tests)
-src/App.jsx          the trading floor UI
-src/engine.js        rollup connection, transaction send path, polling
-src/sponsor.js       the house wallet that opens a visitor's book
-src/styles.css
-tests/e2e.mjs        end-to-end script: deploy, init, delegate, round, trade, settle
-```
+Every file sits at the repo root, because the demo ships as one self-contained page:
 
-## Run it locally
-
-```bash
-npm install
-npm run dev          # http://localhost:5173
+```
+index.html      the built demo (single file, no external assets) - this is what the live URL serves
+program.rs      the on-chain program: delegation, VRF, tape, fills, settlement
+program-cargo.toml
+tick-client.js  PDAs, instruction encoding, account decoding, tape math (shared by app + tests)
+App.jsx         the trading floor UI
+engine.js       rollup connection, transaction send path, polling
+sponsor.js      the house wallet that opens a visitor's book
+styles.css
+main.jsx
+package.json
+vite.config.js
 ```
 
-The app talks to devnet: program `CUBL…`, rollup `devnet-as.magicblock.app`, base layer `api.devnet.solana.com`.
+The live page is the artifact: open the URL, press **Enter the pit**, and buy or sell with the on-screen buttons. No wallet, no install.
 
 ## Notes
 
